@@ -2,7 +2,7 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { bookingsOf, createBooking, freeRooms, listBookings, listRooms, parsePeriod } from './rooms.js'
+import { bookingsOf, createBooking, freeRooms, listBookings, listRooms, parsePeriod, roomsWithAtLeastSeats } from './rooms.js'
 
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url))
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' }
@@ -42,7 +42,10 @@ async function postBooking(req, res) {
 /** The API: returns true when it answered the request. */
 export function handleApi(req, res, url) {
   if (req.method === 'GET' && url.pathname === '/api/rooms') {
-    json(res, 200, listRooms())
+    const min = url.searchParams.get('minSeats')
+    if (min === null) json(res, 200, listRooms())
+    else if (!/^[1-9]\d*$/.test(min)) json(res, 400, { error: 'minSeats muss eine positive ganze Zahl sein (z. B. 4).' })
+    else json(res, 200, roomsWithAtLeastSeats(Number(min)))
     return true
   }
   if (req.method === 'GET' && url.pathname === '/api/rooms/free') {

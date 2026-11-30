@@ -32,6 +32,11 @@ export function listRooms() {
   return ROOMS
 }
 
+/** Rooms that have at least `min` seats. */
+export function roomsWithAtLeastSeats(min) {
+  return ROOMS.filter((r) => r.seats >= min)
+}
+
 export function listBookings() {
   return [...bookings].sort((a, b) => a.start.localeCompare(b.start))
 }

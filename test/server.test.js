@@ -25,6 +25,20 @@ test('GET /api/rooms returns the rooms', async () => {
   assert.equal((await res.json()).length, 4)
 })
 
+test('GET /api/rooms?minSeats= keeps rooms with at least that many seats', async () => {
+  const res = await fetch(`${base}/api/rooms?minSeats=8`)
+  assert.equal(res.status, 200)
+  assert.deepEqual((await res.json()).map((r) => r.id), ['limmat', 'rhein'])
+})
+
+test('GET /api/rooms?minSeats= rejects values that are not a positive whole number', async () => {
+  for (const bad of ['0', '-2', 'abc', '1.5', '']) {
+    const res = await fetch(`${base}/api/rooms?minSeats=${encodeURIComponent(bad)}`)
+    assert.equal(res.status, 400, `minSeats=${bad}`)
+    assert.match((await res.json()).error, /minSeats/)
+  }
+})
+
 test('GET /api/bookings?room= filters by room', async () => {
   const res = await fetch(`${base}/api/bookings?room=aare`)
   assert.deepEqual((await res.json()).map((b) => b.title), ['Daily'])

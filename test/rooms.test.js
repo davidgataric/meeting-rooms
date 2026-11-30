@@ -9,6 +9,7 @@ import {
   overlaps,
   parsePeriod,
   resetBookings,
+  roomsWithAtLeastSeats,
   seedBookings,
   todayAt,
 } from '../src/rooms.js'
@@ -130,4 +131,8 @@ test('createBooking validates room, title and times', () => {
   assert.equal(createBooking({ ...ok, title: 'x'.repeat(101) }).status, 400)
   assert.equal(createBooking({ ...ok, start: 'bald' }).status, 400)
   assert.equal(createBooking({ ...ok, end: T('11:00') }).status, 422)
+})
+
+test('roomsWithAtLeastSeats keeps rooms with enough seats', () => {
+  assert.deepEqual(roomsWithAtLeastSeats(8).map((r) => r.id), ['limmat', 'rhein'])
 })
