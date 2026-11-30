@@ -28,6 +28,9 @@ function renderBookings(bookings, rooms) {
   }
 }
 
+const minEl = document.getElementById('minSeats')
+minEl.addEventListener('change', async () => renderRooms(await api(`/api/rooms?minSeats=${minEl.value}`)))
+
 async function init() {
   const [rooms, bookings] = await Promise.all([api('/api/rooms'), api('/api/bookings')])
   renderRooms(rooms)

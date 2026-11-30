@@ -22,3 +22,5 @@ li:first-child { border-top: 0; }
 li span { color: var(--ink-2); font-size: 13px; }
 .bookings .t { font-variant-numeric: tabular-nums; color: var(--accent); min-width: 96px; }
 @media (max-width: 720px) { main { grid-template-columns: 1fr; } }
+.min { display: block; margin: 0 0 8px; font-size: 13px; color: var(--ink-2); }
+.min input { width: 56px; font: inherit; }
