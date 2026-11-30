@@ -12,7 +12,7 @@ npm test       # node --test
 | Method | Path | Returns |
 |---|---|---|
 | GET | `/api/rooms` | All rooms (`id`, `name`, `seats`, `floor`) |
-| GET | `/api/rooms/free?from=<iso>&to=<iso>` | Rooms with no booking overlapping `[from, to)`. `400` when a time is missing or invalid, `422` when `from >= to` |
+| GET | `/api/rooms/free?from=<iso>&to=<iso>` | Free rooms: every room with no booking between `from` (inclusive) and `to` (exclusive). `400` when a time is missing or invalid, `422` when `from >= to` |
 | GET | `/api/bookings` | Today's bookings, sorted by start; `?room=<id>` filters by room |
 | POST | `/api/bookings` | Books a room. JSON body `{ roomId, title, start, end }`; `201` with the booking, `400` for invalid input, `422` when `start >= end`, `409` (with `conflict`) when it overlaps a booking in the same room |
 
