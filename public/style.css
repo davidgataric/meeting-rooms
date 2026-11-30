@@ -21,6 +21,20 @@ li { display: flex; gap: 12px; align-items: baseline; padding: 10px 14px; border
 li:first-child { border-top: 0; }
 li span { color: var(--ink-2); font-size: 13px; }
 .bookings .t { font-variant-numeric: tabular-nums; color: var(--accent); min-width: 96px; }
+.find { grid-column: 1 / -1; }
+.period { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.period label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink-2); }
+.period .grow { flex: 1; min-width: 180px; }
+.period input { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); }
+button { font: inherit; padding: 7px 14px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer; }
+button:disabled { opacity: .6; cursor: default; }
+.hint { margin: 6px 0 0; font-size: 12px; color: var(--ink-2); }
+.message { min-height: 1.2em; margin: 8px 0; font-size: 14px; }
+.message.error { color: #b42318; }
+.message.ok { color: #067647; }
+.free:empty { display: none; }
+.free li { align-items: center; }
+.free li button { margin-left: auto; }
 @media (max-width: 720px) { main { grid-template-columns: 1fr; } }
 .min { display: block; margin: 0 0 8px; font-size: 13px; color: var(--ink-2); }
 .min input { width: 56px; font: inherit; }
