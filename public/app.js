@@ -31,8 +31,8 @@ function say(text, kind = '') {
   messageEl.className = `message ${kind}`
 }
 
-function renderRooms() {
-  roomsEl.replaceChildren(...rooms.map((r) => el('li', {}, el('b', {}, r.name), el('span', {}, `${r.seats} Plätze · Stock ${r.floor}`))))
+function renderRooms(list = rooms) {
+  roomsEl.replaceChildren(...list.map((r) => el('li', {}, el('b', {}, r.name), el('span', {}, `${r.seats} Plätze · Stock ${r.floor}`))))
 }
 
 function renderBookings(bookings) {
@@ -107,6 +107,14 @@ function defaultPeriod(now = new Date()) {
 periodEl.addEventListener('submit', (event) => {
   event.preventDefault()
   void findFree()
+})
+
+const minEl = document.getElementById('minSeats')
+minEl.addEventListener('input', async () => {
+  const min = minEl.value.trim()
+  if (min === '') return renderRooms(await api('/api/rooms'))
+  if (!/^[1-9]\d*$/.test(min)) return
+  renderRooms(await api(`/api/rooms?minSeats=${min}`))
 })
 
 async function init() {

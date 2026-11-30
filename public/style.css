@@ -36,3 +36,5 @@ button:disabled { opacity: .6; cursor: default; }
 .free li { align-items: center; }
 .free li button { margin-left: auto; }
 @media (max-width: 720px) { main { grid-template-columns: 1fr; } }
+.min { display: block; margin: 0 0 8px; font-size: 13px; color: var(--ink-2); }
+.min input { width: 56px; font: inherit; }
