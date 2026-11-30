@@ -2,7 +2,7 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { bookingsOf, listBookings, listRooms } from './rooms.js'
+import { bookingsOf, listBookings, listRooms, roomsWithSeats } from './rooms.js'
 
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url))
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' }
@@ -15,7 +15,8 @@ function json(res, status, body) {
 /** The API: returns true when it answered the request. */
 export function handleApi(req, res, url) {
   if (req.method === 'GET' && url.pathname === '/api/rooms') {
-    json(res, 200, listRooms())
+    const min = url.searchParams.get('minSeats')
+    json(res, 200, min ? roomsWithSeats(Number(min)) : listRooms())
     return true
   }
   if (req.method === 'GET' && url.pathname === '/api/bookings') {
