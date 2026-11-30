@@ -12,6 +12,18 @@
     <p class="sub">Sitzungszimmer und die Buchungen von heute</p>
   </header>
   <main>
+    <section class="find">
+      <h2>Freien Raum finden</h2>
+      <form id="period" class="period">
+        <label>Start <input type="datetime-local" id="from" name="from" required></label>
+        <label>Ende <input type="datetime-local" id="to" name="to" required></label>
+        <label class="grow">Titel <input type="text" id="title" name="title" maxlength="100" placeholder="z. B. Kundentermin"></label>
+        <button type="submit">Freie Räume anzeigen</button>
+      </form>
+      <p class="hint">Zeiten in Schweizer Zeit.</p>
+      <p id="message" class="message" role="status"></p>
+      <ul id="free" class="rooms free"></ul>
+    </section>
     <section>
       <h2>Räume</h2>
       <ul id="rooms" class="rooms"></ul>
