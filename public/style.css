@@ -1,0 +1,24 @@
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --ink: #1d2330;
+  --ink-2: #5b6474;
+  --line: #e3e6eb;
+  --accent: #2f6fde;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+body { margin: 0; }
+header { padding: 24px 32px 8px; }
+h1 { margin: 0; font-size: 22px; }
+h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-2); }
+.sub { margin: 4px 0 0; color: var(--ink-2); }
+main { display: grid; grid-template-columns: 1fr 1.4fr; gap: 24px; padding: 8px 32px 32px; }
+ul, ol { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+li { display: flex; gap: 12px; align-items: baseline; padding: 10px 14px; border-top: 1px solid var(--line); }
+li:first-child { border-top: 0; }
+li span { color: var(--ink-2); font-size: 13px; }
+.bookings .t { font-variant-numeric: tabular-nums; color: var(--accent); min-width: 96px; }
+@media (max-width: 720px) { main { grid-template-columns: 1fr; } }
