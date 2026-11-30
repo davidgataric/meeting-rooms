@@ -1,0 +1,45 @@
+# Test helper: a "teammate" (the GitHub Actions bot) reviews a pull request and leaves two line comments.
+# Run it with: gh workflow run teammate-review.yml -f pr=<number>
+name: Teammate reviews a PR
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: 'Pull request number'
+        required: true
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comment on the first added lines of the first two changed files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ inputs.pr }}
+        run: |
+          set -euo pipefail
+          sha=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha)
+          gh api "repos/$REPO/pulls/$PR/files" > files.json
+          SHA="$sha" node - <<'JS' > review.json
+          const files = require('./files.json').filter((f) => f.patch)
+          const texts = [
+            'Could you give this a clearer name? I had to read it twice to see what it does.',
+            'Is this case covered by a test? I would like to see the edge case (empty or invalid input) tested.',
+          ]
+          const comments = []
+          for (const f of files.slice(0, 2)) {
+            let line = 0, found = 0
+            for (const l of f.patch.split('\n')) {
+              const h = l.match(/^@@ -\d+(?:,\d+)? \+(\d+)/)
+              if (h) { line = Number(h[1]); continue }
+              if (l.startsWith('+')) { found = line; break }
+              if (!l.startsWith('-')) line++
+            }
+            if (found) comments.push({ path: f.filename, line: found, side: 'RIGHT', body: texts[comments.length] })
+          }
+          console.log(JSON.stringify({ commit_id: process.env.SHA, event: 'COMMENT', body: 'Thanks! A few things before I approve.', comments }))
+          JS
+          gh api "repos/$REPO/pulls/$PR/reviews" --method POST --input review.json

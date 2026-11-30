@@ -1,0 +1,36 @@
+# Test helper: a "teammate" (the GitHub Actions bot) opens a stack of pull requests for branches that already exist.
+# Run it from the Actions tab or with: gh workflow run teammate-stack.yml -f branches="a b c" -f title="..."
+name: Teammate opens a PR stack
+on:
+  workflow_dispatch:
+    inputs:
+      branches:
+        description: 'Branches in stack order, space separated (first one targets main)'
+        required: true
+      title:
+        description: 'Title prefix of the PRs'
+        required: true
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open the stack
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCHES: ${{ inputs.branches }}
+          TITLE: ${{ inputs.title }}
+        run: |
+          base=main
+          n=0
+          total=$(echo $BRANCHES | wc -w | tr -d ' ')
+          for b in $BRANCHES; do
+            n=$((n+1))
+            gh pr create --repo "$REPO" --base "$base" --head "$b" \
+              --title "$TITLE ($n/$total)" \
+              --body "Part $n of $total. Stacked on \`$base\`."
+            base=$b
+          done
