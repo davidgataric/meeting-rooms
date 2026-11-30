@@ -2,7 +2,7 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { bookingsOf, listBookings, listRooms } from './rooms.js'
+import { bookingsOf, createBooking, freeRooms, listBookings, listRooms, parsePeriod } from './rooms.js'
 
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url))
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' }
@@ -12,10 +12,47 @@ function json(res, status, body) {
   res.end(JSON.stringify(body))
 }
 
+const MAX_BODY = 10_000
+
+async function readJson(req) {
+  let raw = ''
+  for await (const chunk of req) {
+    raw += chunk
+    if (raw.length > MAX_BODY) throw new Error('Anfrage ist zu gross.')
+  }
+  try {
+    const body = JSON.parse(raw)
+    if (body && typeof body === 'object' && !Array.isArray(body)) return body
+  } catch {}
+  throw new Error('Anfrage ist kein gültiges JSON-Objekt.')
+}
+
+async function postBooking(req, res) {
+  let body
+  try {
+    body = await readJson(req)
+  } catch (err) {
+    return json(res, 400, { error: err.message })
+  }
+  const result = createBooking(body)
+  if (result.booking) return json(res, 201, result.booking)
+  json(res, result.status, result.conflict ? { error: result.error, conflict: result.conflict } : { error: result.error })
+}
+
 /** The API: returns true when it answered the request. */
 export function handleApi(req, res, url) {
   if (req.method === 'GET' && url.pathname === '/api/rooms') {
     json(res, 200, listRooms())
+    return true
+  }
+  if (req.method === 'GET' && url.pathname === '/api/rooms/free') {
+    const period = parsePeriod(url.searchParams.get('from'), url.searchParams.get('to'))
+    if (period.error) json(res, period.status, { error: period.error })
+    else json(res, 200, freeRooms(period.start, period.end))
+    return true
+  }
+  if (req.method === 'POST' && url.pathname === '/api/bookings') {
+    void postBooking(req, res)
     return true
   }
   if (req.method === 'GET' && url.pathname === '/api/bookings') {
