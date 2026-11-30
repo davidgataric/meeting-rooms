@@ -32,8 +32,8 @@ export function listRooms() {
   return ROOMS
 }
 
-/** Rooms with at least `min` seats. */
-export function roomsWithSeats(min) {
+/** Rooms that have at least `min` seats. */
+export function roomsWithAtLeastSeats(min) {
   return ROOMS.filter((r) => r.seats >= min)
 }
 
@@ -43,6 +43,68 @@ export function listBookings() {
 
 export function bookingsOf(roomId) {
   return listBookings().filter((b) => b.roomId === roomId)
+}
+
+/**
+ * True when the half-open periods [aStart, aEnd) and [bStart, bEnd) share at least one instant.
+ * Back-to-back periods (aEnd === bStart) do not overlap.
+ */
+export function overlaps(aStart, aEnd, bStart, bEnd) {
+  return Date.parse(aStart) < Date.parse(bEnd) && Date.parse(bStart) < Date.parse(aEnd)
+}
+
+const ISO_TIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,3})?)?(?:Z|[+-](\d{2}):(\d{2}))$/
+
+/** True for an ISO time whose fields exist on the calendar and clock (Date.parse rolls 30 Feb over to March). */
+function isValidTime(value) {
+  const m = typeof value === 'string' && ISO_TIME.exec(value)
+  if (!m) return false
+  const [year, month, day, hour, minute, second = 0, offH = 0, offM = 0] = m.slice(1).map((x) => (x === undefined ? undefined : Number(x)))
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate()
+  return month >= 1 && month <= 12 && day >= 1 && day <= daysInMonth && hour <= 23 && minute <= 59 && second <= 59 && offH <= 23 && offM <= 59
+}
+
+/**
+ * Checks a period given as two ISO times (with Z or an offset).
+ * Returns { start, end } normalized to UTC ISO strings, or { error, status } with a message for the user:
+ * 400 when a time is missing or invalid, 422 when start is not before end.
+ */
+export function parsePeriod(start, end, names = { start: 'from', end: 'to' }) {
+  for (const [name, value] of [[names.start, start], [names.end, end]]) {
+    if (value === undefined || value === null || value === '') return { status: 400, error: `${name} fehlt.` }
+    if (!isValidTime(value)) {
+      return { status: 400, error: `${name} ist keine gültige Zeit (ISO 8601, z. B. 2026-12-03T09:00:00Z).` }
+    }
+  }
+  const s = new Date(start)
+  const e = new Date(end)
+  if (s >= e) return { status: 422, error: `${names.start} muss vor ${names.end} liegen.` }
+  return { start: s.toISOString(), end: e.toISOString() }
+}
+
+/** Rooms without a booking that overlaps [from, to). Times must be valid ISO strings. */
+export function freeRooms(from, to) {
+  return ROOMS.filter((room) => !bookings.some((b) => b.roomId === room.id && overlaps(b.start, b.end, from, to)))
+}
+
+let nextId = 1
+
+/**
+ * Books a room. Returns { booking } on success, { error, status: 400 } for invalid input
+ * ({ status: 422 } when start is not before end),
+ * or { error, status: 409, conflict } when the room is already booked in that period.
+ */
+export function createBooking({ roomId, title, start, end } = {}) {
+  if (!ROOMS.some((r) => r.id === roomId)) return { status: 400, error: 'Unbekannter Raum.' }
+  if (typeof title !== 'string' || !title.trim()) return { status: 400, error: 'Titel fehlt.' }
+  if (title.trim().length > 100) return { status: 400, error: 'Titel ist zu lang (max. 100 Zeichen).' }
+  const period = parsePeriod(start, end, { start: 'start', end: 'end' })
+  if (period.error) return period
+  const conflict = bookings.find((b) => b.roomId === roomId && overlaps(b.start, b.end, period.start, period.end))
+  if (conflict) return { status: 409, error: 'Der Raum ist in diesem Zeitraum schon gebucht.', conflict }
+  const booking = { id: `n${nextId++}`, roomId, title: title.trim(), start: period.start, end: period.end }
+  bookings.push(booking)
+  return { booking }
 }
 
 /** Tests only: start again from `list`. */
