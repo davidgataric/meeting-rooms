@@ -108,6 +108,11 @@ export function createBooking({ roomId, title, start, end } = {}) {
 }
 
 /** Tests only: start again from `list`. */
+/** Removes the booking with `id`. */
+export function cancelBooking(id) {
+  bookings = bookings.filter((b) => b.id !== id)
+}
+
 export function resetBookings(list = seedBookings()) {
   bookings = [...list]
 }
