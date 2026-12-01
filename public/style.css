@@ -38,3 +38,4 @@ button:disabled { opacity: .6; cursor: default; }
 @media (max-width: 720px) { main { grid-template-columns: 1fr; } }
 .min { display: block; margin: 0 0 8px; font-size: 13px; color: var(--ink-2); }
 .min input { width: 56px; font: inherit; }
+.bookings .cancel { margin-left: auto; padding: 4px 10px; background: transparent; color: var(--accent); border: 1px solid var(--line); }

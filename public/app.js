@@ -39,9 +39,18 @@ function renderBookings(bookings) {
   const name = Object.fromEntries(rooms.map((r) => [r.id, r.name]))
   bookingsEl.replaceChildren(
     ...bookings.map((b) =>
-      el('li', {}, el('span', { className: 't' }, `${time(b.start)}–${time(b.end)}`), el('b', {}, b.title), el('span', {}, name[b.roomId] ?? b.roomId)),
+      el('li', {}, el('span', { className: 't' }, `${time(b.start)}–${time(b.end)}`), el('b', {}, b.title), el('span', {}, name[b.roomId] ?? b.roomId), cancelButton(b)),
     ),
   )
+}
+
+function cancelButton(b) {
+  const btn = el('button', { type: 'button', className: 'cancel' }, 'Stornieren')
+  btn.addEventListener('click', async () => {
+    await fetch(`/api/bookings/${encodeURIComponent(b.id)}`, { method: 'DELETE' })
+    await loadBookings()
+  })
+  return btn
 }
 
 async function loadBookings() {
