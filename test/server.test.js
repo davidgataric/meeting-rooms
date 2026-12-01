@@ -101,3 +101,11 @@ test('POST /api/bookings rejects invalid input', async () => {
   assert.equal((await post({ roomId: 'aare', title: 'X' })).status, 400)
   assert.equal((await post({ roomId: 'aare', title: 'X', start: T('11:00'), end: T('10:00') })).status, 422)
 })
+
+test('DELETE /api/bookings/:id cancels a booking', async () => {
+  const before = await (await fetch(`${base}/api/bookings`)).json()
+  const res = await fetch(`${base}/api/bookings/${before[0].id}`, { method: 'DELETE' })
+  assert.equal(res.status, 204)
+  const after = await (await fetch(`${base}/api/bookings`)).json()
+  assert.equal(after.length, before.length - 1)
+})

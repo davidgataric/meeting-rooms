@@ -2,7 +2,7 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { bookingsOf, createBooking, freeRooms, listBookings, listRooms, parsePeriod, roomsWithAtLeastSeats } from './rooms.js'
+import { bookingsOf, cancelBooking, createBooking, freeRooms, listBookings, listRooms, parsePeriod, roomsWithAtLeastSeats } from './rooms.js'
 
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url))
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' }
@@ -61,6 +61,13 @@ export function handleApi(req, res, url) {
   if (req.method === 'GET' && url.pathname === '/api/bookings') {
     const room = url.searchParams.get('room')
     json(res, 200, room ? bookingsOf(room) : listBookings())
+    return true
+  }
+  const del = req.method === 'DELETE' && url.pathname.match(/^\/api\/bookings\/([^/]+)$/)
+  if (del) {
+    cancelBooking(decodeURIComponent(del[1]))
+    res.writeHead(204)
+    res.end()
     return true
   }
   if (url.pathname.startsWith('/api/')) {
